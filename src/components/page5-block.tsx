@@ -60,15 +60,15 @@ export default function Page5Block() {
       <Scene3DFooter />
       <div
         data-sc="idle"
-        className="relative z-10 font-mono text-[clamp(1.25rem,5.5vw,3.5rem)] font-medium tracking-tighter leading-tight text-white max-w-4xl text-center text-balance"
+        className="relative z-10 w-full font-mono text-[clamp(1.25rem,5.5vw,3.5rem)] font-medium tracking-tighter leading-tight text-white max-w-4xl text-center"
         style={FOOTER_VARS}
       >
         Help us test Coord.
       </div>
-      <div className="opacity-60">
+      <div className="opacity-60 w-full max-w-4xl">
         <div
           data-sc="idle"
-          className="relative z-10 font-mono text-[clamp(1.25rem,5.5vw,3.5rem)] font-medium tracking-tighter leading-tight text-white max-w-4xl text-center text-balance"
+          className="relative z-10 w-full font-mono text-[clamp(1.25rem,5.5vw,3.5rem)] font-medium tracking-tighter leading-tight text-white text-center"
           style={FOOTER_VARS}
         >
           We&rsquo;re still in development.
@@ -76,7 +76,7 @@ export default function Page5Block() {
       </div>
       <div
         data-sc="idle"
-        className="relative z-10 font-mono text-[clamp(1.25rem,5.5vw,3.5rem)] font-medium tracking-tighter leading-tight text-white max-w-4xl text-center text-balance"
+        className="relative z-10 w-full font-mono text-[clamp(1.25rem,5.5vw,3.5rem)] font-medium tracking-tighter leading-tight text-white max-w-4xl text-center"
         style={FOOTER_VARS}
       >
         We&rsquo;re looking for early testers and contributors.
