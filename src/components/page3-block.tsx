@@ -68,7 +68,7 @@ export default function Page3Block() {
           <div
             key={line}
             data-sc="idle"
-            className="font-mono text-[clamp(1.5rem,7vw,5rem)] font-medium tracking-tighter text-center leading-tight"
+            className="w-full font-mono text-[clamp(1.5rem,7vw,5rem)] font-medium tracking-tighter text-center leading-tight"
           >
             {line}
           </div>

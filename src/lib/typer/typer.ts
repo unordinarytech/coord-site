@@ -7,7 +7,8 @@
 // wave feels organic. Adjacent chars flicker independently. Drive a single
 // line with a Scrambler, or a ScramblerGroup for staggered multi-line.
 
-const POOL = "!<>-_\\/[]{}—=+*^?#";
+// Mono-width glyphs only — avoid em dash / wide punctuation that blows cell size
+const POOL = "!<>-_\\/[]{}=+*^?#";
 const STATES = ["fill", "inverse", "accent", "accent-fill", "border"] as const;
 
 function ran(n: number) { return (Math.random() * n) | 0; }
@@ -71,7 +72,8 @@ export class BlockScramble {
       }
       for (let i = 0; i < token.length; i++) {
         const span = document.createElement("span");
-        span.textContent = "";
+        // Keep the final glyph from the start so line metrics never grow mid-animation
+        span.textContent = token[i];
         span.className = "c";
         g.appendChild(span);
       }
@@ -97,6 +99,12 @@ export class BlockScramble {
     }
   }
 
+  /** Invisible placeholder that still occupies the mono cell. */
+  private hideCell(j: Job) {
+    j.el.textContent = j.to;
+    j.el.className = "c pending";
+  }
+
   reset(text: string) {
     this.halt();
     this.raw = text;
@@ -112,10 +120,7 @@ export class BlockScramble {
     this.unloading = false;
     this.el.dataset.sc = "active";
     this.frame = 0;
-    for (const j of this.queue) {
-      j.el.textContent = "";
-      j.el.className = "c";
-    }
+    for (const j of this.queue) this.hideCell(j);
 
     return new Promise((resolve) => {
       this.resolve = resolve;
@@ -140,7 +145,7 @@ export class BlockScramble {
     this.el.dataset.sc = "active";
     this.frame = 0;
     for (const j of this.queue) {
-      j.el.textContent = "";
+      j.el.textContent = j.to;
       j.el.className = "c";
     }
     return new Promise((resolve) => {
@@ -165,10 +170,9 @@ export class BlockScramble {
     const targetEnd = this.unloading ? Math.round(this.maxFrame * 0.6) : this.maxFrame;
     for (const j of this.queue) {
       if (this.unloading) {
-        // Unload: scramble then settle to empty
+        // Unload: scramble then settle to invisible placeholders (keep layout)
         if (f >= targetEnd) {
-          j.el.textContent = "";
-          j.el.className = "c";
+          this.hideCell(j);
           continue;
         }
         if (f >= j.start) {
@@ -184,13 +188,12 @@ export class BlockScramble {
           j.el.className = "c";
         }
       } else if (f >= j.end) {
-        if (j.el.textContent !== j.to) {
+        if (j.el.textContent !== j.to || j.el.className !== "c") {
           j.el.textContent = j.to;
           j.el.className = "c";
         }
         continue;
-      }
-      if (f >= j.start) {
+      } else if (f >= j.start) {
         if (!j.cur || Math.random() < 0.35) {
           const p = pick();
           j.cur = p.sym;
@@ -199,8 +202,7 @@ export class BlockScramble {
         j.el.textContent = j.cur;
         j.el.className = `c ${j.state}`;
       } else {
-        j.el.textContent = "";
-        j.el.className = "c";
+        this.hideCell(j);
       }
     }
   }

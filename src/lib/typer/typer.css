@@ -5,22 +5,50 @@
   --sc-bg: #fafafa;
   --sc-accent: #007a55;
   --sc-accent-ink: #fafafa;
+  /* Parent tracking utilities must not reflow cells mid-animation */
+  letter-spacing: 0;
 }
 
-[data-sc] .w { white-space: pre; }
-[data-sc] .w.accent-word .c { color: var(--sc-accent); }
+[data-sc] .w {
+  display: inline-flex;
+  white-space: pre;
+}
 
 [data-sc] .c {
-  display: inline-block;
+  display: block;
+  flex: 0 0 1ch;
   user-select: none;
   color: var(--sc-fg);
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
+  width: 1ch;
   min-width: 1ch;
+  max-width: 1ch;
+  height: 1em;
+  line-height: 1em;
+  overflow: hidden;
   text-align: center;
+  box-sizing: content-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
 }
 
-/* idle: all hidden */
-[data-sc="idle"] .c { color: transparent; }
+/* Settled accent words (not mid-scramble / not pending) */
+[data-sc] .w.accent-word .c:not(.pending):not(.fill):not(.inverse):not(.accent):not(.accent-fill):not(.border) {
+  color: var(--sc-accent);
+}
+
+/* idle / pending: hold space with invisible final glyphs */
+[data-sc="idle"] .c,
+[data-sc="idle"] .w.accent-word .c,
+[data-sc] .c.pending,
+[data-sc] .w.accent-word .c.pending {
+  color: transparent;
+  background: transparent;
+  outline-color: transparent;
+}
 
 /* fill */
 .c.fill { color: var(--sc-bg); background: var(--sc-fg); }
@@ -34,9 +62,15 @@
 /* accent-fill */
 .c.accent-fill { color: var(--sc-accent-ink); background: var(--sc-accent); }
 
-/* border */
-.c.border { color: var(--sc-fg); box-shadow: inset 0 0 0 1px var(--sc-accent); }
+/* border — outline does not affect layout */
+.c.border {
+  color: var(--sc-fg);
+  outline-color: var(--sc-accent);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  [data-sc="idle"] .c { color: var(--sc-fg); }
+  [data-sc="idle"] .c,
+  [data-sc="idle"] .w.accent-word .c {
+    color: var(--sc-fg);
+  }
 }
